@@ -34,6 +34,7 @@ portedAppModules: frozenset[str] = frozenset(
 	{
 		"nvda",
 		"marco",
+		"pidgin",
 		"caja",
 		"chromium",
 		"chrome",

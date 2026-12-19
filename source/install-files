@@ -707,3 +707,5 @@ winBindings/icu.py
 winInputHook.py
 winKernel.py
 winUser.py
+appModules/pidgin.py
+chatSupport.py

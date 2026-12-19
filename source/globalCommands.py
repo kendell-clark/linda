@@ -5251,6 +5251,16 @@ class GlobalCommands(ScriptableObject):
 		resourceMonitor.reportOrCopy("gpuMemory", resourceMonitor.getGpuMemoryReport)
 
 
+	@script(
+		description=_("Reviews a recent chat message, numbered from newest to oldest"),
+		gestures=[f"kb:NVDA+control+{number}" for number in range(1, 10)],
+	)
+	def script_reviewChatMessage(self, gesture):
+		import chatSupport
+
+		chatSupport.history.review(int(gesture.mainKeyName))
+
+
 platformFeatures.hideUnsupportedScripts(
 	GlobalCommands,
 	{

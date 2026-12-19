@@ -2981,7 +2981,17 @@ def pumpAll() -> None:
 						_processFocus(("object:state-changed:focused", node, 1, 0, None))
 				except (AppHung, NodeGone):
 					pass
-		if not _shouldAccept(nvdaEvents[0], node):
+		# App modules may opt in to receiving the original inserted text.
+		# Keep this separate from the existing NVDA text events.
+		wantsTextPayload = (
+			not withheld
+			and eventType.startswith("object:text-changed:insert")
+			and isinstance(event[4], str)
+			and bool(event[4])
+			and "atspiTextInserted" in _backgroundEventsOf(node)
+		)
+		acceptNormalEvents = _shouldAccept(nvdaEvents[0], node)
+		if not acceptNormalEvents and not wantsTextPayload:
 			continue
 		try:
 			obj = eventObject(node)
@@ -2994,10 +3004,28 @@ def pumpAll() -> None:
 			if node.key in alerted:
 				continue
 			alerted.add(node.key)
-		for nvdaEvent in nvdaEvents:
-			eventHandler.queueEvent(nvdaEvent, obj)
-		if eventType.startswith("object:text-changed:"):
-			_reportTextChange(obj, event)
+		if acceptNormalEvents:
+			for nvdaEvent in nvdaEvents:
+				eventHandler.queueEvent(nvdaEvent, obj)
+			if eventType.startswith("object:text-changed:"):
+				_reportTextChange(obj, event)
+		if wantsTextPayload:
+			try:
+				states = client().states(node)
+				wantsTextPayload = (
+					"editable" not in states
+					and client().role(node) != "password text"
+				)
+			except (AppHung, NodeGone):
+				wantsTextPayload = False
+		if wantsTextPayload:
+			eventHandler.queueEvent(
+				"atspiTextInserted",
+				obj,
+				text=event[4],
+				offset=event[2],
+				length=event[3],
+			)
 	flushFocus()
 	if windowsChanged and not _foregroundActive:
 		# A window deactivated and none activated after it: marco can give the focus back to a window

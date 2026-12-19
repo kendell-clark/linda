@@ -120,7 +120,10 @@ class _EventExecuter(garbageHandler.TrackedObject):
 				"Could not execute function {func} defined in {module} module; kwargs: {kwargs}".format(
 					func=func.__name__,
 					module=func.__module__ or "unknown",
-					kwargs=self.kwargs,
+					kwargs={
+						key: "<redacted>" if key == "text" else value
+						for key, value in self.kwargs.items()
+					},
 				),
 				exc_info=True,
 			)
@@ -274,7 +277,12 @@ def executeEvent(
 		elif not sleepMode:
 			_EventExecuter(eventName, obj, kwargs)
 	except Exception:
-		log.exception(f"error executing event: {eventName} on {obj} with extra args of {kwargs}")
+		safeKwargs = (
+			{"text": "<redacted>"}
+			if eventName == "atspiTextInserted"
+			else kwargs
+		)
+		log.exception(f"error executing event: {eventName} on {obj} with extra args of {safeKwargs}")
 
 
 def doPreGainFocus(obj: "NVDAObjects.NVDAObject", sleepMode: bool = False) -> bool:
