@@ -36,6 +36,43 @@ class TestChatHistory(unittest.TestCase):
 		message = self.history.add("(08:30:00 AM) Test message")
 		self.assertEqual(message.announcement, "Test message")
 
+	def test_bracketedTimestamp(self):
+		for timestamp in ("[10:43]", "[10:43:25]", "[10:43 AM]"):
+			with self.subTest(timestamp=timestamp):
+				message = self.history.add(
+					"\u2029" + timestamp + " <kendell> Test message"
+				)
+				self.assertEqual(
+					message.announcement, "<kendell> Test message"
+				)
+
+	def test_nonTimestampBrackets(self):
+		message = self.history.add("[notice] Test message")
+		self.assertEqual(message.announcement, "[notice] Test message")
+
+	def test_dynamicContentEnabled(self):
+		message = self.history.add("[10:43] Test message")
+		with (
+			patch("chatSupport.config.conf", {
+				"presentation": {"reportDynamicContentChanges": True}
+			}),
+			patch("chatSupport.ui.message") as speak,
+		):
+			self.history.present(message)
+			speak.assert_called_once_with("Test message")
+
+	def test_dynamicContentDisabled(self):
+		message = self.history.add("[10:43] Test message")
+		with (
+			patch("chatSupport.config.conf", {
+				"presentation": {"reportDynamicContentChanges": False}
+			}),
+			patch("chatSupport.ui.message") as speak,
+		):
+			self.history.present(message)
+			speak.assert_not_called()
+		self.assertEqual(self.history.get(1), message)
+
 	def test_review(self):
 		self.history.add("Test message")
 		with patch("chatSupport.ui.message") as speak:

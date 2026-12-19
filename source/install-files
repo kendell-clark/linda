@@ -709,3 +709,4 @@ winKernel.py
 winUser.py
 appModules/pidgin.py
 chatSupport.py
+appModules/konversation.py

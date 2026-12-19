@@ -9,7 +9,7 @@ import ui
 
 
 _TIMESTAMP = re.compile(
-	r"^\(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?\)\s*",
+	r"^(?:\(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?\)|\[\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?\])\s*",
 	re.IGNORECASE,
 )
 
